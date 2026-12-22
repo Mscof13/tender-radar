@@ -1,14 +1,24 @@
 <?php
 require "db.php";
 
-$sql = "
+$search = $_GET["q"] ?? "";
+
+$stmt = $pdo->prepare("
     SELECT tenders.id, tenders.title, buyers.name AS buyer, buyers.city, tenders.value, tenders.deadline
     FROM tenders
-    JOIN buyers ON tenders.buyer_id = buyers.id
-";
+    JOIN buyers ON tenders.buyer_id = buyers.id WHERE tenders.title LIKE ? OR buyers.city LIKE ? OR buyers.name LIKE ?
+");
 
-$tenders = $pdo->query($sql)->fetchAll();
+
+$stmt->execute(["%" . $search . "%" , "%" . $search . "%" , "%" . $search . "%"]);
+$tenders = $stmt->fetchALL();
+
 ?>
+
+<form method="get">
+  <input name="q" placeholder="Search" value="<?= htmlspecialchars($_GET["q"] ?? "") ?>">
+  <button>Search</button>
+</form>
 
 <table border="1">
   <tr>

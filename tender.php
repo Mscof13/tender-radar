@@ -5,7 +5,7 @@ $stmt = $pdo->prepare("
     SELECT tenders.title, buyers.name AS buyer, buyers.city, tenders.value, tenders.deadline
     FROM tenders
     JOIN buyers ON tenders.buyer_id = buyers.id
-    WHERE tenders.id = ?
+    WHERE tenders.id = ? WHERE tenders.title LIKE ?
 ");
 
 $stmt->execute([$_GET["id"] ?? 0]);
