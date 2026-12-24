@@ -4,6 +4,13 @@ require "db.php";
 $search = $_GET["q"] ?? "";
 $status = $_GET["status"] ?? "";
 
+$page = max(1, (int) ($_GET["page"] ?? 1));
+$perPage = 20;
+$offset = ($page - 1) * $perPage;
+
+$totalPages = max(1, (int) ceil($total / $perPage));
+
+
 $sql = "
     SELECT tenders.id, tenders.title, buyers.name AS buyer, buyers.city, tenders.value, tenders.deadline
     FROM tenders
@@ -19,7 +26,7 @@ if ($status === "expired") {
   $sql .= " AND tenders.deadline < CURDATE()";
 }
 
-$sql .= " ORDER BY tenders.deadline";
+$sql .= " ORDER BY tenders.deadline, tenders.id LIMIT $perPage OFFSET $offset";
 
 $term = "%" . $search . "%";
 $stmt = $pdo->prepare($sql);
@@ -60,3 +67,12 @@ $tenders = $stmt->fetchAll();
     </tr>
   <?php endforeach; ?>
 </table>
+<?php if ($page > 1): ?>
+  <a href="?<?= htmlspecialchars(http_build_query(["q" => $search, "status" => $status, "page" => $page - 1])) ?>">Previous</a>
+<?php endif; ?>
+
+Page <?= $page ?> of <?= $totalPages ?> (<?= $total ?> tenders)
+
+<?php if ($page < $totalPages): ?>
+  <a href="?<?= htmlspecialchars(http_build_query(["q" => $search, "status" => $status, "page" => $page + 1])) ?>">Next</a>
+<?php endif; ?>
