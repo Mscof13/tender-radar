@@ -1,4 +1,6 @@
 <?php
+$title = "Tenders";
+require "header.php";
 require "db.php";
 
 $id = (int) ($_GET["id"] ?? 0);
@@ -48,3 +50,4 @@ $topBuyers = $stmt->fetchAll();
   <?php endforeach; ?>
 </ul>
 <p><a href="index.php">Back to all tenders</a></p>
+<?php require "footer.php"; ?>

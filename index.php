@@ -1,8 +1,10 @@
 <?php
+$title = "Tenders";
+require "header.php";
 require "db.php";
 
 $search = $_GET["q"] ?? "";
-$status = $_GET["status"] ?? "";
+$status = $_GET["status"] ?? "active";
 
 $page = max(1, (int) ($_GET["page"] ?? 1));
 $perPage = 20;
@@ -52,7 +54,7 @@ $tenders = $stmt->fetchAll();
   <button>Search</button>
 </form>
 
-<table border="1">
+<table>
   <tr>
     <th>Title</th>
     <th>Buyer</th>
@@ -70,8 +72,8 @@ $tenders = $stmt->fetchAll();
       </td>
       <td><?= htmlspecialchars($tender["buyer"]) ?></td>
       <td><?= htmlspecialchars($tender["city"]) ?></td>
-      <td><?= htmlspecialchars($tender["value"]) ?></td>
-      <td><?= htmlspecialchars($tender["deadline"]) ?></td>
+      <td>Value: <?= number_format($tender["value"], 2, ",", ".") ?> RSD</p>
+      <td>Deadline: <?= date("d.m.Y.", strtotime($tender["deadline"])) ?></p>
     </tr>
   <?php endforeach; ?>
 </table>
@@ -84,3 +86,4 @@ Page <?= $page ?> of <?= $totalPages ?> (<?= $total ?> tenders)
 <?php if ($page < $totalPages): ?>
   <a href="?<?= htmlspecialchars(http_build_query(["q" => $search, "status" => $status, "page" => $page + 1])) ?>">Next</a>
 <?php endif; ?>
+<?php require "footer.php"; ?>

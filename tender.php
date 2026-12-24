@@ -1,4 +1,6 @@
 <?php
+$title = "Tenders";
+require "header.php";
 require "db.php";
 
 $id = (int) ($_GET["id"] ?? 0);
@@ -46,3 +48,4 @@ $winner = $stmt->fetch();
 <?php endif; ?>
 
 <p><a href="index.php">Back to all tenders</a></p>
+<?php require "footer.php"; ?>
