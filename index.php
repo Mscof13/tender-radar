@@ -8,29 +8,37 @@ $page = max(1, (int) ($_GET["page"] ?? 1));
 $perPage = 20;
 $offset = ($page - 1) * $perPage;
 
-$totalPages = max(1, (int) ceil($total / $perPage));
-
-
-$sql = "
-    SELECT tenders.id, tenders.title, buyers.name AS buyer, buyers.city, tenders.value, tenders.deadline
+// Shared by the count and the list
+$from = "
     FROM tenders
     JOIN buyers ON tenders.buyer_id = buyers.id
     WHERE (tenders.title LIKE ? OR buyers.city LIKE ? OR buyers.name LIKE ?)
 ";
 
 if ($status === "active") {
-    $sql .= " AND tenders.deadline >= CURDATE()";
+    $from .= " AND tenders.deadline >= CURDATE()";
 }
 
 if ($status === "expired") {
-  $sql .= " AND tenders.deadline < CURDATE()";
+    $from .= " AND tenders.deadline < CURDATE()";
 }
 
-$sql .= " ORDER BY tenders.deadline, tenders.id LIMIT $perPage OFFSET $offset";
-
 $term = "%" . $search . "%";
+$params = [$term, $term, $term];
+
+// 1. Count all matching tenders
+$stmt = $pdo->prepare("SELECT COUNT(*) " . $from);
+$stmt->execute($params);
+$total = (int) $stmt->fetchColumn();
+$totalPages = max(1, (int) ceil($total / $perPage));
+
+// 2. Load only the current page
+$sql = "SELECT tenders.id, tenders.title, buyers.name AS buyer, buyers.city, tenders.value, tenders.deadline "
+     . $from
+     . " ORDER BY tenders.deadline, tenders.id LIMIT $perPage OFFSET $offset";
+
 $stmt = $pdo->prepare($sql);
-$stmt->execute([$term, $term, $term]);
+$stmt->execute($params);
 $tenders = $stmt->fetchAll();
 ?>
 
