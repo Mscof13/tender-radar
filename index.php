@@ -72,8 +72,8 @@ $tenders = $stmt->fetchAll();
       </td>
       <td><?= htmlspecialchars($tender["buyer"]) ?></td>
       <td><?= htmlspecialchars($tender["city"]) ?></td>
-      <td>Value: <?= number_format($tender["value"], 2, ",", ".") ?> RSD</p>
-      <td>Deadline: <?= date("d.m.Y.", strtotime($tender["deadline"])) ?></p>
+      <td><?= number_format($tender["value"], 2, ",", ".") ?> RSD</td>
+      <td><?= date("d.m.Y.", strtotime($tender["deadline"])) ?></td>
     </tr>
   <?php endforeach; ?>
 </table>
